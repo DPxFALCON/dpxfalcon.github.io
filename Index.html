@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dev Pillai — UX & AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Fira+Code:wght@400;500&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --ink: #0e0e0e;
+  --paper: #f2ede6;
+  --cream: #e8e1d5;
+  --accent: #c8401a;
+  --accent2: #1a6bc8;
+  --muted: #6b6560;
+  --rule: #c5bdb4;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 16px;
+  cursor: none;
+  overflow-x: hidden;
+}
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0; opacity:0.6;
+}
+
+/* CURSOR */
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width 0.18s, height 0.18s, background 0.18s;
+  mix-blend-mode: multiply;
+}
+.cursor.big { width: 44px; height: 44px; background: rgba(200,64,26,0.15); }
+
+/* NAV */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  border-bottom: 1px solid var(--rule);
+  background: rgba(242,237,230,0.93);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  height: 52px;
+}
+.nav-left {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.nav-left span { color: var(--accent); }
+.nav-right { display: flex; gap: 36px; list-style: none; }
+.nav-right a {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.15s;
+}
+.nav-right a:hover { color: var(--accent); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: 52px;
+  border-bottom: 1px solid var(--rule);
+  position: relative; z-index: 1;
+}
+.hero-left {
+  border-right: 1px solid var(--rule);
+  padding: 80px 56px 80px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hero-issue {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 60px;
+}
+.hero-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(56px, 7vw, 88px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -2px;
+  margin-bottom: 40px;
+}
+.hero-name em {
+  display: block;
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-tagline {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 340px;
+  margin-bottom: 48px;
+  border-left: 2px solid var(--accent);
+  padding-left: 16px;
+}
+.hero-links { display: flex; gap: 24px; flex-wrap: wrap; }
+.hero-links a {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+  letter-spacing: 0.06em;
+  transition: color 0.15s, border-color 0.15s;
+}
+.hero-links a:hover { color: var(--accent); border-color: var(--accent); }
+.hero-right {
+  padding: 80px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+.hero-deco {
+  position: absolute;
+  top: -30px; right: -20px;
+  font-family: 'Playfair Display', serif;
+  font-size: 300px;
+  font-weight: 900;
+  color: var(--cream);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.hero-stats {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+}
+.stat-row {
+  border-top: 1px solid var(--rule);
+  padding: 22px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+.stat-row:last-child { border-bottom: 1px solid var(--rule); }
+.stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 1;
+  min-width: 80px;
+}
+.stat-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.hero-scroll-hint {
+  margin-top: 60px;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scroll-bar {
+  width: 1px; height: 40px;
+  background: var(--rule);
+  position: relative; overflow: hidden;
+}
+.scroll-bar::after {
+  content:'';
+  position:absolute; top:-100%; left:0; right:0;
+  height:100%; background:var(--accent);
+  animation: scrolldown 1.6s ease-in-out infinite;
+}
+@keyframes scrolldown { 0%{top:-100%} 100%{top:100%} }
+
+/* SECTION WRAPPER */
+.section {
+  position: relative; z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+/* ABOUT */
+#about { border-bottom: 1px solid var(--rule); }
+.about-inner {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0;
+  padding: 80px 0;
+}
+.about-label {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-self: start;
+  padding-top: 6px;
+}
+.about-content {
+  border-left: 1px solid var(--rule);
+  padding-left: 60px;
+}
+.about-content h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin-bottom: 36px;
+}
+.about-content h2 em { font-style: italic; color: var(--accent); }
+.about-body { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.about-body p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+.about-body p strong { color: var(--ink); font-weight: normal; font-style: italic; }
+
+/* WORK */
+#projects { padding-top: 80px; }
+.work-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 60px;
+  border-bottom: 3px solid var(--ink);
+  padding-bottom: 16px;
+}
+.work-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+.work-header-label {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* PROJECT ENTRIES */
+.project-entry {
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 64px 1fr 320px;
+  transition: background 0.2s;
+  cursor: none;
+}
+.project-entry:hover { background: var(--cream); }
+.project-num {
+  padding: 44px 0 40px;
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--rule);
+  border-right: 1px solid var(--rule);
+}
+.project-main {
+  padding: 40px 40px;
+  border-right: 1px solid var(--rule);
+}
+.project-tags-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.ptag {
+  font-family: 'Fira Code', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  border-radius: 2px;
+}
+.ptag.red { border-color: var(--accent); color: var(--accent); }
+.ptag.blue { border-color: var(--accent2); color: var(--accent2); }
+.project-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+.project-blurb {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 22px;
+  max-width: 480px;
+}
+.project-pull {
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.project-link-row { display: flex; gap: 16px; }
+.plink {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 2px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.plink:hover { color: var(--accent); border-color: var(--accent); }
+.project-side {
+  padding: 40px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.project-preview {
+  width: 100%;
+  aspect-ratio: 16/10;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  position: relative;
+  border: 1px solid var(--rule);
+  background: var(--cream);
+}
+.project-preview iframe {
+  width: 250%;
+  height: 250%;
+  transform: scale(0.4);
+  transform-origin: top left;
+  pointer-events: none;
+  border: none;
+}
+.proj-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.ph-ink  { background: #0e0e0e; }
+.ph-navy { background: #030d1a; }
+.ph-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 60px;
+  font-weight: 900;
+  font-style: italic;
+  opacity: 0.13;
+  color: white;
+  user-select: none;
+}
+.ph-dot {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(28px);
+  opacity: 0.35;
+}
+.project-meta { display: flex; flex-direction: column; gap: 9px; }
+.meta-row {
+  display: flex; justify-content: space-between;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+.meta-val { color: var(--ink); }
+
+/* SKILLS */
+#skills {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 80px 0;
+}
+.skills-top {
+  display: flex;
+  align-items: baseline;
+  gap: 48px;
+  margin-bottom: 48px;
+}
+.skills-top h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  white-space: nowrap;
+}
+.skills-top p {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 320px;
+  line-height: 1.65;
+}
+.skills-table { width: 100%; border-collapse: collapse; }
+.skills-table tr {
+  border-top: 1px solid var(--rule);
+  transition: background 0.15s;
+}
+.skills-table tr:hover { background: var(--cream); }
+.skills-table tr:last-child { border-bottom: 1px solid var(--rule); }
+.skills-table td { padding: 20px 0; vertical-align: top; }
+.skills-table td:first-child {
+  width: 180px;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-right: 24px;
+}
+.skill-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  padding: 5px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 2px;
+}
+.chip.outline {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+}
+
+/* CONTACT */
+#contact { padding: 100px 0 80px; }
+.contact-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.contact-left h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+}
+.contact-left h2 em { display: block; font-style: italic; color: var(--accent); }
+.contact-left p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 36px;
+}
+.contact-cta {
+  display: inline-block;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 14px 28px;
+  text-decoration: none;
+  border: 2px solid var(--ink);
+  transition: background 0.2s, border-color 0.2s;
+}
+.contact-cta:hover { background: var(--accent); border-color: var(--accent); }
+.contact-right {
+  border-left: 1px solid var(--rule);
+  padding-left: 72px;
+  padding-top: 8px;
+}
+.contact-item { margin-bottom: 32px; }
+.contact-item-label {
+  font-family: 'Fira Code', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.contact-item-val { font-size: 14px; color: var(--ink); }
+.contact-item-val a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  transition: color 0.15s, border-color 0.15s;
+}
+.contact-item-val a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative; z-index:1;
+}
+footer p {
+  font-family: 'Fira Code', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* REVEAL */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.75s cubic-bezier(.16,1,.3,1), transform 0.75s cubic-bezier(.16,1,.3,1);
+}
+.reveal.on { opacity:1; transform:none; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { display: none; }
+  .project-entry { grid-template-columns: 44px 1fr; }
+  .project-side { display: none; }
+  .about-inner { grid-template-columns: 1fr; }
+  .about-label { writing-mode: horizontal-tb; transform: none; margin-bottom: 20px; }
+  .about-content { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 40px; }
+  .about-body { grid-template-columns: 1fr; }
+  .contact-inner { grid-template-columns: 1fr; }
+  .contact-right { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 40px; }
+  nav { padding: 0 24px; }
+  .nav-right { display: none; }
+  .section { padding: 0 24px; }
+  footer { padding: 24px; flex-direction: column; gap: 8px; text-align: center; }
+  .skills-top { flex-direction: column; gap: 16px; }
+  .hero-left { padding: 60px 28px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<nav>
+  <div class="nav-left">Dev Pillai — <span>Portfolio</span> — 2025</div>
+  <ul class="nav-right">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div>
+      <div class="hero-issue">MSc AI & Robotics · UX Designer · Developer · Welwyn Garden City, UK</div>
+      <h1 class="hero-name">
+        Devprashad<br>
+        <em>Pillai.</em>
+      </h1>
+      <p class="hero-tagline">
+        I design and build things that developers actually enjoy using. Not mockups — real products, shipped to real people.
+      </p>
+      <div class="hero-links">
+        <a href="https://github.com/DPxFALCON" target="_blank">GitHub ↗</a>
+        <a href="https://linkedin.com/in/devprashad-pillai" target="_blank">LinkedIn ↗</a>
+        <a href="mailto:Devprashadpillai@gmail.com">Email ↗</a>
+        <a href="https://phoneandvape-galaxy-perfume-and-loyalty.onrender.com/perfume.html" target="_blank">Live Work ↗</a>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <div class="scroll-bar"></div>
+      <span>Scroll</span>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-deco">D</div>
+    <div class="hero-stats">
+      <div class="stat-row">
+        <div class="stat-n">6</div>
+        <div class="stat-desc">versions shipped for<br>Vape & Mobile Galaxy</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-n">3+</div>
+        <div class="stat-desc">live products designed<br>and deployed end-to-end</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-n">700</div>
+        <div class="stat-desc">subscribers on<br>DP FALCON YouTube</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-n">24</div>
+        <div class="stat-desc">years old — Mumbai → UK,<br>building in the open</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="section" id="about">
+  <div class="about-inner reveal">
+    <div class="about-label">About</div>
+    <div class="about-content">
+      <h2>Developer by training,<br><em>designer by obsession.</em></h2>
+      <div class="about-body">
+        <p>
+          I'm completing my <strong>MSc in AI & Robotics</strong> at Hertfordshire, on top of a BE in Electronics & Computer Science from Mumbai. I've spent the past two years building actual products that real people use — not side projects that never shipped.
+        </p>
+        <p>
+          What shapes my design thinking is that I've been on both sides: the frustrated person at 2am staring at a confusing interface, and the one building what other people use. That tension is why the experience layer matters to me as much as the engineering underneath.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="section" id="projects">
+  <div class="work-header reveal">
+    <h2>Selected Work</h2>
+    <span class="work-header-label">2023 – 2025</span>
+  </div>
+
+  <div class="project-entry reveal">
+    <div class="project-num">01</div>
+    <div class="project-main">
+      <div class="project-tags-row">
+        <span class="ptag red">UX / UI</span>
+        <span class="ptag red">E-Commerce</span>
+        <span class="ptag">React · Node.js</span>
+        <span class="ptag blue">Live Product</span>
+      </div>
+      <div class="project-title">Vape & Mobile Galaxy<br>Perfume Shop & Loyalty Platform</div>
+      <p class="project-blurb">
+        A full-stack web platform for a retail shop in Welwyn Garden City. Covers perfume e-commerce, a loyalty card system, analytics dashboard, discount codes, and stock management — all designed and redesigned six times based on watching real customers use it. Each version came from noticing what people actually did versus what I expected.
+      </p>
+      <div class="project-pull">
+        "The core challenge was making a six-feature platform feel like a single, calm experience to someone who just wants to buy a perfume."
+      </div>
+      <div class="project-link-row">
+        <a class="plink" href="https://phoneandvape-galaxy-perfume-and-loyalty.onrender.com/perfume.html" target="_blank">Live Site ↗</a>
+        <a class="plink" href="https://github.com/DPxFALCON/PhoneandVape-Galaxy-Perfume-and-Loyalty-Card" target="_blank">GitHub ↗</a>
+      </div>
+    </div>
+    <div class="project-side">
+      <div class="project-preview">
+        <iframe src="https://phoneandvape-galaxy-perfume-and-loyalty.onrender.com/perfume.html" loading="lazy" scrolling="no" title="Vape & Mobile Galaxy"></iframe>
+      </div>
+      <div class="project-meta">
+        <div class="meta-row"><span>Stack</span><span class="meta-val">Node.js · Cloudinary · JSONBin</span></div>
+        <div class="meta-row"><span>Host</span><span class="meta-val">Render</span></div>
+        <div class="meta-row"><span>Iterations</span><span class="meta-val">V1 → V6</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-entry reveal">
+    <div class="project-num">02</div>
+    <div class="project-main">
+      <div class="project-tags-row">
+        <span class="ptag red">Computer Vision</span>
+        <span class="ptag">Python · OpenCV</span>
+        <span class="ptag">AI / ML</span>
+      </div>
+      <div class="project-title">Drone AI Roof Inspection<br>Computer Vision Pipeline</div>
+      <p class="project-blurb">
+        An AI pipeline that detects structural cracks in roof footage captured by drone. Built to support commercial inspection work with a real client — JP Building Services. The tricky design problem wasn't the CV model, it was making the output readable by a roofer, not a data scientist.
+      </p>
+      <div class="project-pull">
+        "I designed the output layer first — plain-English labels, clear annotations — then built the model around what needed to be communicated."
+      </div>
+      <div class="project-link-row">
+        <a class="plink" href="https://github.com/DPxFALCON/Drone-AI-Roof-Inspection" target="_blank">GitHub ↗</a>
+      </div>
+    </div>
+    <div class="project-side">
+      <div class="project-preview">
+        <div class="proj-placeholder ph-navy">
+          <div class="ph-dot" style="width:160px;height:160px;background:#1a6bc8;top:20%;left:25%;"></div>
+          <div class="ph-text">AI</div>
+        </div>
+      </div>
+      <div class="project-meta">
+        <div class="meta-row"><span>Stack</span><span class="meta-val">Python · OpenCV · NumPy</span></div>
+        <div class="meta-row"><span>Client</span><span class="meta-val">JP Building Services</span></div>
+        <div class="meta-row"><span>Type</span><span class="meta-val">Proof of Concept</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-entry reveal" style="margin-bottom:80px;">
+    <div class="project-num">03</div>
+    <div class="project-main">
+      <div class="project-tags-row">
+        <span class="ptag red">CLI UX</span>
+        <span class="ptag">Python</span>
+        <span class="ptag">Developer Tool</span>
+      </div>
+      <div class="project-title">RECON PRO<br>Web Vulnerability Scanner</div>
+      <p class="project-blurb">
+        A command-line security scanner built as a learning project. CLI tools almost never think about output design. I structured RECON PRO's output so severity reads first, affected endpoint second, detail third — matching how a security researcher actually processes findings.
+      </p>
+      <div class="project-pull">
+        "Dense terminal output is a usability problem. Output design is still UX design."
+      </div>
+      <div class="project-link-row">
+        <a class="plink" href="https://github.com/DPxFALCON" target="_blank">GitHub ↗</a>
+      </div>
+    </div>
+    <div class="project-side">
+      <div class="project-preview">
+        <div class="proj-placeholder ph-ink">
+          <div class="ph-dot" style="width:140px;height:140px;background:#c8401a;top:25%;left:30%;"></div>
+          <div class="ph-text">CLI</div>
+        </div>
+      </div>
+      <div class="project-meta">
+        <div class="meta-row"><span>Stack</span><span class="meta-val">Python · CLI</span></div>
+        <div class="meta-row"><span>Focus</span><span class="meta-val">Output UX Design</span></div>
+        <div class="meta-row"><span>Type</span><span class="meta-val">Learning Project</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<div class="section" id="skills">
+  <div class="skills-top reveal">
+    <h2>What I work with.</h2>
+    <p>Both sides of the fence — design and engineering. The overlap is the useful part.</p>
+  </div>
+  <table class="skills-table reveal">
+    <tr>
+      <td>UX / Design</td>
+      <td>
+        <div class="skill-chips">
+          <span class="chip">Figma</span>
+          <span class="chip">Wireframing</span>
+          <span class="chip">Prototyping</span>
+          <span class="chip outline">User Research</span>
+          <span class="chip outline">Atomic Design</span>
+          <span class="chip outline">Usability Testing</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>Front-End</td>
+      <td>
+        <div class="skill-chips">
+          <span class="chip">React</span>
+          <span class="chip">React Native</span>
+          <span class="chip">Node.js</span>
+          <span class="chip outline">HTML / CSS</span>
+          <span class="chip outline">JavaScript</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>AI / ML</td>
+      <td>
+        <div class="skill-chips">
+          <span class="chip">Python</span>
+          <span class="chip">OpenCV</span>
+          <span class="chip outline">Computer Vision</span>
+          <span class="chip outline">TensorFlow</span>
+          <span class="chip outline">AI Lifecycle</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>Tooling</td>
+      <td>
+        <div class="skill-chips">
+          <span class="chip">Git / GitHub</span>
+          <span class="chip outline">Firebase</span>
+          <span class="chip outline">Cloudinary</span>
+          <span class="chip outline">Render</span>
+          <span class="chip outline">Agile</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<!-- CONTACT -->
+<div class="section" id="contact">
+  <div class="contact-inner reveal">
+    <div class="contact-left">
+      <h2>Let's talk<br><em>properly.</em></h2>
+      <p>Open to UX design internships, collaborations, and conversations about AI tools and interfaces. I respond fast.</p>
+      <a class="contact-cta" href="mailto:Devprashadpillai@gmail.com">Send me an email</a>
+    </div>
+    <div class="contact-right">
+      <div class="contact-item">
+        <div class="contact-item-label">Email</div>
+        <div class="contact-item-val"><a href="mailto:Devprashadpillai@gmail.com">Devprashadpillai@gmail.com</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">LinkedIn</div>
+        <div class="contact-item-val"><a href="https://linkedin.com/in/devprashad-pillai" target="_blank">linkedin.com/in/devprashad-pillai</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">GitHub</div>
+        <div class="contact-item-val"><a href="https://github.com/DPxFALCON" target="_blank">github.com/DPxFALCON</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">Location</div>
+        <div class="contact-item-val">Welwyn Garden City, UK</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">Live Work</div>
+        <div class="contact-item-val"><a href="https://phoneandvape-galaxy-perfume-and-loyalty.onrender.com/perfume.html" target="_blank">Vape & Mobile Galaxy ↗</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 Devprashad Pillai</p>
+  <p>Designed & built by hand · Welwyn Garden City, UK</p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, .project-entry').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('on'), i * 70);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

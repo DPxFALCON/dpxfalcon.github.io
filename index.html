@@ -1,919 +1,249 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Dev Pillai | AI Engineer and Full Stack Developer</title>
-<meta name="description" content="Devprashad (Dev) Pillai, MSc AI and Robotics, University of Hertfordshire. Local LLMs, RAG, agents, computer vision and full stack web apps used by real customers."/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Fira+Code:wght@400;500&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Pillai, AI engineer and full stack developer</title>
+<meta name="description" content="Devprashad (Dev) Pillai. MSc AI and Robotics, University of Hertfordshire. Local LLMs, RAG, agents, drone computer vision and a live web platform with real customers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 :root {
-  --ink: #0e0e0e;
-  --paper: #f2ede6;
-  --cream: #e8e1d5;
-  --accent: #c8401a;
-  --accent2: #1a6bc8;
-  --muted: #6b6560;
-  --rule: #c5bdb4;
+  --concrete: #E6E8EA;
+  --slab: #D5D9DD;
+  --slate: #1C2530;
+  --stone: #56616D;
+  --hivis: #F5C400;
+  --signal: #1F4FCC;
 }
-html { scroll-behavior: smooth; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: 'Libre Baskerville', Georgia, serif;
-  font-size: 16px;
-  overflow-x: hidden;
+  background: var(--concrete);
+  color: var(--slate);
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  font-variation-settings: 'wdth' 100;
 }
-body::after {
-  content:'';
-  position:fixed; inset:0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-  pointer-events:none; z-index:0; opacity:0.6;
-}
+a { color: var(--signal); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid var(--hivis); outline-offset: 3px; border-radius: 2px; }
 
-/* CURSOR */
-.cursor {
-  width: 10px; height: 10px;
-  background: var(--accent);
-  border-radius: 50%;
-  position: fixed;
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+
+header.top {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24px 0;
+  font-size: 15px;
+}
+header.top nav { display: flex; gap: 24px; }
+header.top a { color: var(--slate); text-decoration: none; }
+header.top a:hover { text-decoration: underline; }
+
+.hero { padding: 96px 0 104px; }
+.hero h1 {
+  font-size: clamp(60px, 13vw, 168px);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 125;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin-top: 40px;
+}
+.det { position: relative; display: inline-block; padding: 0.04em 0.08em 0.02em; }
+.det .box {
+  position: absolute; inset: 0;
+  border: 4px solid var(--hivis);
   pointer-events: none;
-  z-index: 9999;
-  transform: translate(-50%,-50%);
-  transition: width 0.18s, height 0.18s, background 0.18s;
-  mix-blend-mode: multiply;
 }
-.cursor.big { width: 44px; height: 44px; background: rgba(200,64,26,0.15); }
-
-/* NAV */
-nav {
-  position: fixed; top:0; left:0; right:0; z-index:100;
-  border-bottom: 1px solid var(--rule);
-  background: rgba(242,237,230,0.93);
-  backdrop-filter: blur(10px);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 48px;
-  height: 52px;
-}
-.nav-left {
-  font-family: 'Fira Code', monospace;
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.04em;
-}
-.nav-left span { color: var(--accent); }
-.nav-right { display: flex; gap: 36px; list-style: none; }
-.nav-right a {
-  font-family: 'Fira Code', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  text-decoration: none;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  transition: color 0.15s;
-}
-.nav-right a:hover { color: var(--accent); }
-
-/* HERO */
-.hero {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding-top: 52px;
-  border-bottom: 1px solid var(--rule);
-  position: relative; z-index: 1;
-}
-.hero-left {
-  border-right: 1px solid var(--rule);
-  padding: 80px 56px 80px 48px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.hero-issue {
-  font-family: 'Fira Code', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 60px;
-}
-.hero-name {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(56px, 7vw, 88px);
-  font-weight: 900;
-  line-height: 0.92;
-  letter-spacing: -2px;
-  margin-bottom: 40px;
-}
-.hero-name em {
-  display: block;
-  font-style: italic;
-  color: var(--accent);
-}
-.hero-tagline {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.8;
-  max-width: 340px;
-  margin-bottom: 48px;
-  border-left: 2px solid var(--accent);
-  padding-left: 16px;
-}
-.hero-links { display: flex; gap: 24px; flex-wrap: wrap; }
-.hero-links a {
-  font-family: 'Fira Code', monospace;
-  font-size: 11px;
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1px solid var(--ink);
-  padding-bottom: 2px;
-  letter-spacing: 0.06em;
-  transition: color 0.15s, border-color 0.15s;
-}
-.hero-links a:hover { color: var(--accent); border-color: var(--accent); }
-.hero-right {
-  padding: 80px 48px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  position: relative;
-  overflow: hidden;
-}
-.hero-deco {
-  position: absolute;
-  top: -30px; right: -20px;
-  font-family: 'Playfair Display', serif;
-  font-size: 300px;
-  font-weight: 900;
-  color: var(--cream);
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-}
-.hero-stats {
-  position: relative; z-index: 1;
-  display: flex; flex-direction: column;
-}
-.stat-row {
-  border-top: 1px solid var(--rule);
-  padding: 22px 0;
-  display: flex;
-  align-items: baseline;
-  gap: 20px;
-}
-.stat-row:last-child { border-bottom: 1px solid var(--rule); }
-.stat-n {
-  font-family: 'Playfair Display', serif;
-  font-size: 48px;
-  font-weight: 900;
-  color: var(--accent);
-  line-height: 1;
-  min-width: 80px;
-}
-.stat-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
-.hero-scroll-hint {
-  margin-top: 60px;
-  font-family: 'Fira Code', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.scroll-bar {
-  width: 1px; height: 40px;
-  background: var(--rule);
-  position: relative; overflow: hidden;
-}
-.scroll-bar::after {
-  content:'';
-  position:absolute; top:-100%; left:0; right:0;
-  height:100%; background:var(--accent);
-  animation: scrolldown 1.6s ease-in-out infinite;
-}
-@keyframes scrolldown { 0%{top:-100%} 100%{top:100%} }
-
-/* SECTION WRAPPER */
-.section {
-  position: relative; z-index: 1;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 48px;
-}
-
-/* ABOUT */
-#about { border-bottom: 1px solid var(--rule); }
-.about-inner {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: 0;
-  padding: 80px 0;
-}
-.about-label {
-  font-family: 'Fira Code', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  align-self: start;
-  padding-top: 6px;
-}
-.about-content {
-  border-left: 1px solid var(--rule);
-  padding-left: 60px;
-}
-.about-content h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 42px;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -1px;
-  margin-bottom: 36px;
-}
-.about-content h2 em { font-style: italic; color: var(--accent); }
-.about-body { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-.about-body p {
-  font-size: 14px;
-  line-height: 1.85;
-  color: var(--muted);
-}
-.about-body p strong { color: var(--ink); font-weight: normal; font-style: italic; }
-
-/* WORK */
-#projects { padding-top: 80px; }
-.work-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 60px;
-  border-bottom: 3px solid var(--ink);
-  padding-bottom: 16px;
-}
-.work-header h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 52px;
-  font-weight: 900;
-  letter-spacing: -2px;
-}
-.work-header-label {
-  font-family: 'Fira Code', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-/* PROJECT ENTRIES */
-.project-entry {
-  border-bottom: 1px solid var(--rule);
-  display: grid;
-  grid-template-columns: 64px 1fr 320px;
-  transition: background 0.2s;
-}
-.project-entry:hover { background: var(--cream); }
-.project-num {
-  padding: 44px 0 40px;
-  font-family: 'Playfair Display', serif;
-  font-size: 13px;
-  font-style: italic;
-  color: var(--rule);
-  border-right: 1px solid var(--rule);
-}
-.project-main {
-  padding: 40px 40px;
-  border-right: 1px solid var(--rule);
-}
-.project-tags-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-.ptag {
-  font-family: 'Fira Code', monospace;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 3px 9px;
-  border: 1px solid var(--rule);
-  color: var(--muted);
-  border-radius: 2px;
-}
-.ptag.red { border-color: var(--accent); color: var(--accent); }
-.ptag.blue { border-color: var(--accent2); color: var(--accent2); }
-.project-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  line-height: 1.15;
-  margin-bottom: 16px;
-}
-.project-blurb {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.8;
-  margin-bottom: 22px;
-  max-width: 480px;
-}
-.project-pull {
-  border-left: 2px solid var(--accent);
-  padding-left: 14px;
-  margin-bottom: 24px;
-  font-size: 13px;
-  font-style: italic;
-  color: var(--ink);
-  line-height: 1.6;
-}
-.project-link-row { display: flex; gap: 16px; }
-.plink {
-  font-family: 'Fira Code', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  text-decoration: none;
-  letter-spacing: 0.06em;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 2px;
-  transition: color 0.15s, border-color 0.15s;
-}
-.plink:hover { color: var(--accent); border-color: var(--accent); }
-.project-side {
-  padding: 40px 28px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.project-preview {
-  width: 100%;
-  aspect-ratio: 16/10;
-  border-radius: 3px;
-  overflow: hidden;
-  margin-bottom: 18px;
-  position: relative;
-  border: 1px solid var(--rule);
-  background: var(--cream);
-}
-.project-preview iframe {
-  width: 250%;
-  height: 250%;
-  transform: scale(0.4);
-  transform-origin: top left;
-  pointer-events: none;
-  border: none;
-}
-.proj-placeholder {
-  width: 100%; height: 100%;
-  display: flex; align-items: center; justify-content: center;
-  position: relative; overflow: hidden;
-}
-.ph-ink  { background: #0e0e0e; }
-.ph-navy { background: #030d1a; }
-.ph-text {
-  font-family: 'Playfair Display', serif;
-  font-size: 60px;
-  font-weight: 900;
-  font-style: italic;
-  opacity: 0.13;
-  color: white;
-  user-select: none;
-}
-.ph-dot {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(28px);
-  opacity: 0.35;
-}
-.project-meta { display: flex; flex-direction: column; gap: 9px; }
-.meta-row {
-  display: flex; justify-content: space-between;
-  font-family: 'Fira Code', monospace;
-  font-size: 10px;
-  color: var(--muted);
-}
-.meta-val { color: var(--ink); }
-
-/* SKILLS */
-#skills {
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  padding: 80px 0;
-}
-.skills-top {
-  display: flex;
-  align-items: baseline;
-  gap: 48px;
-  margin-bottom: 48px;
-}
-.skills-top h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 42px;
-  font-weight: 900;
-  letter-spacing: -1.5px;
+.det .tag {
+  position: absolute; left: 0; bottom: 100%;
+  background: var(--hivis); color: var(--slate);
+  font-size: 16px; font-weight: 600; letter-spacing: 0;
+  font-variation-settings: 'wdth' 100;
+  line-height: 1; padding: 6px 8px 5px;
   white-space: nowrap;
 }
-.skills-top p {
-  font-size: 13px;
-  color: var(--muted);
-  max-width: 320px;
-  line-height: 1.65;
+.lede {
+  max-width: 30ch;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.25;
+  font-weight: 500;
+  margin-top: 48px;
 }
-.skills-table { width: 100%; border-collapse: collapse; }
-.skills-table tr {
-  border-top: 1px solid var(--rule);
-  transition: background 0.15s;
+.facts { margin-top: 28px; color: var(--stone); max-width: 60ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
+.btn {
+  display: inline-block; padding: 14px 22px;
+  background: var(--slate); color: var(--concrete);
+  text-decoration: none; font-weight: 600; font-size: 16px;
 }
-.skills-table tr:hover { background: var(--cream); }
-.skills-table tr:last-child { border-bottom: 1px solid var(--rule); }
-.skills-table td { padding: 20px 0; vertical-align: top; }
-.skills-table td:first-child {
-  width: 180px;
-  font-family: 'Fira Code', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding-right: 24px;
-}
-.skill-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip {
-  font-family: 'Fira Code', monospace;
-  font-size: 11px;
-  padding: 5px 12px;
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: 2px;
-}
-.chip.outline {
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid var(--rule);
+.btn:hover { background: var(--signal); }
+.btn.quiet { background: transparent; color: var(--slate); box-shadow: inset 0 0 0 2px var(--slate); }
+.btn.quiet:hover { background: var(--slate); color: var(--concrete); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .det .box { animation: lock 900ms cubic-bezier(.2,.8,.2,1) 300ms both; }
+  .det .tag { animation: tagin 300ms ease-out 1100ms both; }
+  @keyframes lock {
+    0% { transform: scale(1.35, 1.6); opacity: 0; }
+    55% { opacity: 1; }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes tagin { from { opacity: 0; } to { opacity: 1; } }
 }
 
-/* CONTACT */
-#contact { padding: 100px 0 80px; }
-.contact-inner {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: start;
-}
-.contact-left h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 56px;
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -2px;
-  margin-bottom: 24px;
-}
-.contact-left h2 em { display: block; font-style: italic; color: var(--accent); }
-.contact-left p {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.7;
-  margin-bottom: 36px;
-}
-.contact-cta {
-  display: inline-block;
-  font-family: 'Fira Code', monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--paper);
-  background: var(--ink);
-  padding: 14px 28px;
-  text-decoration: none;
-  border: 2px solid var(--ink);
-  transition: background 0.2s, border-color 0.2s;
-}
-.contact-cta:hover { background: var(--accent); border-color: var(--accent); }
-.contact-right {
-  border-left: 1px solid var(--rule);
-  padding-left: 72px;
-  padding-top: 8px;
-}
-.contact-item { margin-bottom: 32px; }
-.contact-item-label {
-  font-family: 'Fira Code', monospace;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
-.contact-item-val { font-size: 14px; color: var(--ink); }
-.contact-item-val a {
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1px solid var(--rule);
-  transition: color 0.15s, border-color 0.15s;
-}
-.contact-item-val a:hover { color: var(--accent); border-color: var(--accent); }
-
-/* FOOTER */
-footer {
-  border-top: 1px solid var(--rule);
-  padding: 24px 48px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: relative; z-index:1;
-}
-footer p {
-  font-family: 'Fira Code', monospace;
-  font-size: 9px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+section { padding: 72px 0; border-top: 2px solid var(--slab); }
+h2 {
+  font-size: 40px; font-weight: 750; line-height: 1.1;
+  font-variation-settings: 'wdth' 112;
+  letter-spacing: -0.01em;
+  margin-bottom: 40px;
 }
 
-/* REVEAL */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.75s cubic-bezier(.16,1,.3,1), transform 0.75s cubic-bezier(.16,1,.3,1);
+.work { list-style: none; display: grid; gap: 56px; }
+.work li { display: grid; grid-template-columns: 300px 1fr; gap: 40px; }
+.work h3 {
+  font-size: 26px; font-weight: 700; line-height: 1.15;
+  font-variation-settings: 'wdth' 106;
 }
-.reveal.on { opacity:1; transform:none; }
+.work .kind { color: var(--stone); font-size: 16px; margin-top: 6px; }
+.work p { max-width: 62ch; }
+.work .measured { margin-top: 12px; color: var(--stone); }
+.work .measured strong { color: var(--slate); font-weight: 600; }
+.work .links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 20px; font-size: 16px; }
+.work .links span { color: var(--stone); }
 
-/* RESPONSIVE */
-@media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; }
-  .hero-right { display: none; }
-  .project-entry { grid-template-columns: 44px 1fr; }
-  .project-side { display: none; }
-  .about-inner { grid-template-columns: 1fr; }
-  .about-label { writing-mode: horizontal-tb; transform: none; margin-bottom: 20px; }
-  .about-content { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 40px; }
-  .about-body { grid-template-columns: 1fr; }
-  .contact-inner { grid-template-columns: 1fr; }
-  .contact-right { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 40px; }
-  nav { padding: 0 24px; }
-  .nav-right { display: none; }
-  .section { padding: 0 24px; }
-  footer { padding: 24px; flex-direction: column; gap: 8px; text-align: center; }
-  .skills-top { flex-direction: column; gap: 16px; }
-  .hero-left { padding: 60px 28px; }
+.skills { display: grid; grid-template-columns: 300px 1fr; gap: 20px 40px; }
+.skills dt { font-weight: 600; }
+.skills dd { color: var(--stone); max-width: 62ch; }
+
+.contact p { max-width: 50ch; font-size: 22px; line-height: 1.4; }
+.contact ul { list-style: none; margin-top: 32px; display: grid; gap: 10px; }
+
+footer { padding: 40px 0 56px; color: var(--stone); font-size: 15px; border-top: 2px solid var(--slab); }
+
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .wrap { padding: 0 20px; }
+  header.top nav { gap: 16px; }
+  .hero { padding: 56px 0 72px; }
+  .det .box { border-width: 3px; }
+  .det .tag { font-size: 13px; }
+  .work li, .skills { grid-template-columns: 1fr; gap: 10px; }
+  .skills dd { margin-bottom: 12px; }
+  h2 { font-size: 32px; }
 }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<nav>
-  <div class="nav-left">Dev Pillai, <span>Portfolio</span>, 2026</div>
-  <ul class="nav-right">
-    <li><a href="#about">About</a></li>
-    <li><a href="#projects">Work</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
+<header class="top">
+  <span>Dev Pillai</span>
+  <nav aria-label="Sections">
+    <a href="#work">Work</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
 
-<!-- HERO -->
+<main>
 <div class="hero">
-  <div class="hero-left">
-    <div>
-      <div class="hero-issue">MSc AI &amp; Robotics · AI Engineer · Full Stack Developer · Welwyn Garden City, UK</div>
-      <h1 class="hero-name">
-        Devprashad<br>
-        <em>Pillai.</em>
-      </h1>
-      <p class="hero-tagline">
-        I build AI systems and web apps that people actually use: offline LLM assistants with RAG and agents, drone inspection with computer vision, and a live retail platform with real customers.
-      </p>
-      <div class="hero-links">
-        <a href="https://github.com/DPxFALCON" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="https://linkedin.com/in/devprashad-pillai" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="mailto:Devprashadpillai@gmail.com">Email ↗</a>
-        <a href="https://phoneandvapegalaxy.com" target="_blank" rel="noopener">Live Work ↗</a>
-      </div>
-    </div>
-    <div class="hero-scroll-hint">
-      <div class="scroll-bar"></div>
-      <span>Scroll</span>
-    </div>
-  </div>
-
-  <div class="hero-right">
-    <div class="hero-deco">D</div>
-    <div class="hero-stats">
-      <div class="stat-row">
-        <div class="stat-n">8 GB</div>
-        <div class="stat-desc">laptop GPU running open source<br>LLMs fully offline</div>
-      </div>
-      <div class="stat-row">
-        <div class="stat-n">25</div>
-        <div class="stat-desc">task benchmark for<br>agent tool use</div>
-      </div>
-      <div class="stat-row">
-        <div class="stat-n">1</div>
-        <div class="stat-desc">live retail platform<br>with real customers</div>
-      </div>
-      <div class="stat-row">
-        <div class="stat-n">A2</div>
-        <div class="stat-desc">CAA licensed commercial<br>drone operator</div>
-      </div>
-    </div>
+  <h1><span class="det"><span class="box" aria-hidden="true"></span><span class="tag" aria-hidden="true">person 0.98</span>Dev Pillai</span></h1>
+  <p class="lede">I build AI systems and web apps, and I measure whether they actually work.</p>
+  <p class="facts">MSc in AI and Robotics at the University of Hertfordshire. CAA A2 licensed drone operator. Based in Welwyn Garden City, open to AI engineering, backend and full stack roles in the UK.</p>
+  <div class="actions">
+    <a class="btn" href="mailto:Devprashadpillai@gmail.com">Email me</a>
+    <a class="btn quiet" href="https://github.com/DPxFALCON" target="_blank" rel="noopener">See my GitHub</a>
   </div>
 </div>
 
-<!-- ABOUT -->
-<div class="section" id="about">
-  <div class="about-inner reveal">
-    <div class="about-label">About</div>
-    <div class="about-content">
-      <h2>AI engineer who<br><em>ships real products.</em></h2>
-      <div class="about-body">
-        <p>
-          I'm completing my <strong>MSc in Artificial Intelligence &amp; Robotics</strong> at the University of Hertfordshire, after a BE in Electronics &amp; Computer Science in Mumbai. My dissertation, HAWKEYE, is an autonomous drone inspection system built with ROS2, Gazebo and YOLOv8.
-        </p>
-        <p>
-          Alongside my studies I built and run a live retail web platform used by real customers, and a local AI lab that runs LLMs offline with RAG, agents and proper benchmarks. I care about measuring what I build, not just shipping it.
-        </p>
+<section id="work" aria-labelledby="work-h">
+  <h2 id="work-h">Work</h2>
+  <ul class="work">
+    <li>
+      <div>
+        <h3>Local AI Lab</h3>
+        <p class="kind">Offline LLM assistant</p>
       </div>
-    </div>
-  </div>
+      <div>
+        <p>Runs open source LLMs fully offline on an 8 GB laptop GPU through Ollama. It answers questions over PDFs with page level citations, understands photos, takes voice input with in-browser Whisper, and has an agent mode with tool calling.</p>
+        <p class="measured"><strong>Measured:</strong> GPU speed (tokens per second, time to first token, VRAM), retrieval quality (Hit@1, Hit@4, MRR) and a 25 task agent tool use benchmark.</p>
+        <p class="links"><a href="https://github.com/DPxFALCON/Local-LLM-RAG-Benchmark" target="_blank" rel="noopener">Code on GitHub</a></p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h3>Phone &amp; Vape Galaxy</h3>
+        <p class="kind">Live retail platform</p>
+      </div>
+      <div>
+        <p>A full stack web app for a shop in Welwyn Garden City, used by real customers: accounts, digital loyalty stamps, tiered loyalty levels, a live leaderboard, a product catalogue and a role based admin panel. Built with Node.js, Express, MongoDB Atlas, Stripe and Cloudinary.</p>
+        <p class="measured"><strong>Built from scratch:</strong> authentication with scrypt password hashing, HMAC signed session cookies and rate limiting. Migrated the data layer from JSONBin to MongoDB Atlas.</p>
+        <p class="links"><a href="https://phoneandvapegalaxy.com" target="_blank" rel="noopener">Open the live site</a><span>Source code on request</span></p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h3>HAWKEYE</h3>
+        <p class="kind">MSc dissertation, autonomous drone inspection</p>
+      </div>
+      <div>
+        <p>An autonomous inspection drone with YOLOv8 defect detection running in ROS2 and Gazebo, plus a React and Node.js dashboard that turns detections into inspection views and reports.</p>
+        <p class="links"><span>Demo and code on request</span></p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h3>Drone roof inspection</h3>
+        <p class="kind">Computer vision notebook</p>
+      </div>
+      <div>
+        <p>Finds cracks and damage in drone roof imagery with Python and OpenCV, built alongside my commercial drone work.</p>
+        <p class="links"><a href="https://github.com/DPxFALCON/Drone-AI-Roof-Inspection" target="_blank" rel="noopener">Code on GitHub</a></p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h3>RECON PRO</h3>
+        <p class="kind">AI web vulnerability scanner</p>
+      </div>
+      <div>
+        <p>Crawls a site, checks headers and subdomains against OWASP principles, and uses the Claude API with streaming to write security reports a non-expert can read.</p>
+        <p class="links"><span>Code on request</span></p>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<section id="skills" aria-labelledby="skills-h">
+  <h2 id="skills-h">Skills</h2>
+  <dl class="skills">
+    <dt>AI and LLMs</dt>
+    <dd>Ollama, RAG with local embeddings, tool calling and agents, Claude API, Whisper, LLM evaluation with Hit@k and MRR</dd>
+    <dt>Vision and robotics</dt>
+    <dd>Python, OpenCV, YOLOv8, ROS2, Gazebo</dd>
+    <dt>Backend</dt>
+    <dd>Node.js, Express, REST APIs, authentication and role based access, MongoDB Atlas</dd>
+    <dt>Frontend and tools</dt>
+    <dd>JavaScript, HTML, CSS, React, Stripe, Cloudinary, Render, Git, Linux</dd>
+  </dl>
+</section>
+
+<section id="contact" class="contact" aria-labelledby="contact-h">
+  <h2 id="contact-h">Contact</h2>
+  <p>Hiring for AI engineering, backend or full stack work in the UK? Email me and I'll reply within a day.</p>
+  <ul>
+    <li><a href="mailto:Devprashadpillai@gmail.com">Devprashadpillai@gmail.com</a></li>
+    <li><a href="https://linkedin.com/in/devprashad-pillai" target="_blank" rel="noopener">LinkedIn</a></li>
+    <li><a href="https://github.com/DPxFALCON" target="_blank" rel="noopener">GitHub</a></li>
+  </ul>
+</section>
+</main>
+
+<footer>Devprashad Pillai, 2026</footer>
 </div>
-
-<!-- PROJECTS -->
-<div class="section" id="projects">
-  <div class="work-header reveal">
-    <h2>Selected Work</h2>
-    <span class="work-header-label">2024 to 2026</span>
-  </div>
-
-  <div class="project-entry reveal">
-    <div class="project-num">01</div>
-    <div class="project-main">
-      <div class="project-tags-row">
-        <span class="ptag red">LLMs</span>
-        <span class="ptag red">RAG</span>
-        <span class="ptag">Agents · Tool Calling</span>
-        <span class="ptag blue">Benchmarked</span>
-      </div>
-      <div class="project-title">Local AI Lab<br>Offline LLM Assistant with RAG and Agents</div>
-      <p class="project-blurb">
-        A private AI assistant that runs open source LLMs fully offline on an 8 GB laptop GPU through Ollama. It answers questions over PDFs with page level citations, understands photos, takes voice input with in-browser Whisper, and has an agent mode with tool calling.
-      </p>
-      <div class="project-pull">
-        Three measurement harnesses: GPU speed (tokens/sec, time to first token, VRAM), retrieval quality (Hit@1, Hit@4, MRR) and a 25 task agent tool use benchmark.
-      </div>
-      <div class="project-link-row">
-        <a class="plink" href="https://github.com/DPxFALCON/Local-LLM-RAG-Benchmark" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
-    </div>
-    <div class="project-side">
-      <div class="project-preview">
-        <div class="proj-placeholder ph-ink">
-          <div class="ph-dot" style="width:160px;height:160px;background:#c8401a;top:20%;left:25%;"></div>
-          <div class="ph-text">LLM</div>
-        </div>
-      </div>
-      <div class="project-meta">
-        <div class="meta-row"><span>Stack</span><span class="meta-val">Ollama · nomic-embed-text · JS</span></div>
-        <div class="meta-row"><span>Runs</span><span class="meta-val">Fully offline</span></div>
-        <div class="meta-row"><span>Eval</span><span class="meta-val">Hit@k · MRR · latency</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="project-entry reveal">
-    <div class="project-num">02</div>
-    <div class="project-main">
-      <div class="project-tags-row">
-        <span class="ptag red">Full Stack</span>
-        <span class="ptag">Node.js · Express · MongoDB</span>
-        <span class="ptag blue">Live Product</span>
-      </div>
-      <div class="project-title">Phone &amp; Vape Galaxy<br>Retail Loyalty and Catalogue Platform</div>
-      <p class="project-blurb">
-        A full stack web app for a retail shop in Welwyn Garden City, used by real customers: customer accounts, digital loyalty stamps, tiered loyalty levels, a live leaderboard, a product catalogue and a role based admin panel.
-      </p>
-      <div class="project-pull">
-        Authentication written from scratch with scrypt password hashing, HMAC signed session cookies and rate limiting. Migrated from JSONBin to MongoDB Atlas.
-      </div>
-      <div class="project-link-row">
-        <a class="plink" href="https://phoneandvapegalaxy.com" target="_blank" rel="noopener">Live Site ↗</a>
-        <span class="plink" style="border:none;">Source code on request</span>
-      </div>
-    </div>
-    <div class="project-side">
-      <div class="project-preview">
-        <div class="proj-placeholder ph-navy">
-          <div class="ph-dot" style="width:150px;height:150px;background:#1a6bc8;top:20%;left:30%;"></div>
-          <div class="ph-text">Live</div>
-        </div>
-      </div>
-      <div class="project-meta">
-        <div class="meta-row"><span>Stack</span><span class="meta-val">Node.js · Express · MongoDB Atlas</span></div>
-        <div class="meta-row"><span>Payments</span><span class="meta-val">Stripe · Cloudinary</span></div>
-        <div class="meta-row"><span>Host</span><span class="meta-val">Render</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="project-entry reveal">
-    <div class="project-num">03</div>
-    <div class="project-main">
-      <div class="project-tags-row">
-        <span class="ptag red">Robotics</span>
-        <span class="ptag red">Computer Vision</span>
-        <span class="ptag">ROS2 · Gazebo · YOLOv8</span>
-        <span class="ptag blue">MSc Dissertation</span>
-      </div>
-      <div class="project-title">HAWKEYE<br>Autonomous Drone Inspection System</div>
-      <p class="project-blurb">
-        An autonomous inspection drone with YOLOv8 defect detection running in ROS2 and Gazebo, plus a React and Node.js dashboard that turns detections into inspection views and reports.
-      </p>
-      <div class="project-link-row">
-        <span class="plink" style="border:none;">Demo and code on request</span>
-      </div>
-    </div>
-    <div class="project-side">
-      <div class="project-preview">
-        <div class="proj-placeholder ph-navy">
-          <div class="ph-dot" style="width:160px;height:160px;background:#1a6bc8;top:20%;left:25%;"></div>
-          <div class="ph-text">ROS2</div>
-        </div>
-      </div>
-      <div class="project-meta">
-        <div class="meta-row"><span>Stack</span><span class="meta-val">ROS2 · Gazebo · YOLOv8</span></div>
-        <div class="meta-row"><span>Dashboard</span><span class="meta-val">React · Node.js</span></div>
-        <div class="meta-row"><span>Type</span><span class="meta-val">MSc Dissertation</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="project-entry reveal">
-    <div class="project-num">04</div>
-    <div class="project-main">
-      <div class="project-tags-row">
-        <span class="ptag red">Computer Vision</span>
-        <span class="ptag">Python · OpenCV</span>
-      </div>
-      <div class="project-title">Drone AI Roof Inspection<br>Crack Detection Notebook</div>
-      <p class="project-blurb">
-        A computer vision notebook for spotting cracks and damage in drone roof imagery, built alongside my commercial drone inspection work.
-      </p>
-      <div class="project-link-row">
-        <a class="plink" href="https://github.com/DPxFALCON/Drone-AI-Roof-Inspection" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
-    </div>
-    <div class="project-side">
-      <div class="project-preview">
-        <div class="proj-placeholder ph-ink">
-          <div class="ph-dot" style="width:140px;height:140px;background:#c8401a;top:25%;left:30%;"></div>
-          <div class="ph-text">CV</div>
-        </div>
-      </div>
-      <div class="project-meta">
-        <div class="meta-row"><span>Stack</span><span class="meta-val">Python · OpenCV</span></div>
-        <div class="meta-row"><span>Type</span><span class="meta-val">Proof of Concept</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="project-entry reveal" style="margin-bottom:80px;">
-    <div class="project-num">05</div>
-    <div class="project-main">
-      <div class="project-tags-row">
-        <span class="ptag red">Security</span>
-        <span class="ptag">JavaScript · Claude API</span>
-      </div>
-      <div class="project-title">RECON PRO<br>AI Web Vulnerability Scanner</div>
-      <p class="project-blurb">
-        Crawls a site, checks headers and subdomains against OWASP principles, and uses the Claude API with streaming to write readable security reports.
-      </p>
-      <div class="project-link-row">
-        <span class="plink" style="border:none;">Code on request</span>
-      </div>
-    </div>
-    <div class="project-side">
-      <div class="project-preview">
-        <div class="proj-placeholder ph-ink">
-          <div class="ph-dot" style="width:140px;height:140px;background:#c8401a;top:25%;left:30%;"></div>
-          <div class="ph-text">SEC</div>
-        </div>
-      </div>
-      <div class="project-meta">
-        <div class="meta-row"><span>Stack</span><span class="meta-val">JavaScript · Claude API</span></div>
-        <div class="meta-row"><span>Type</span><span class="meta-val">Learning Project</span></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- SKILLS -->
-<div class="section" id="skills">
-  <div class="skills-top reveal">
-    <h2>What I work with.</h2>
-    <p>AI and robotics on one side, production web engineering on the other.</p>
-  </div>
-  <table class="skills-table reveal">
-    <tr>
-      <td>AI &amp; LLMs</td>
-      <td>
-        <div class="skill-chips">
-          <span class="chip">Ollama</span>
-          <span class="chip">RAG</span>
-          <span class="chip">Tool Calling &amp; Agents</span>
-          <span class="chip outline">Claude API</span>
-          <span class="chip outline">Whisper</span>
-          <span class="chip outline">LLM Evaluation (Hit@k, MRR)</span>
-        </div>
-      </td>
-    </tr>
-    <tr>
-      <td>Vision &amp; Robotics</td>
-      <td>
-        <div class="skill-chips">
-          <span class="chip">Python</span>
-          <span class="chip">OpenCV</span>
-          <span class="chip">YOLOv8</span>
-          <span class="chip outline">ROS2</span>
-          <span class="chip outline">Gazebo</span>
-        </div>
-      </td>
-    </tr>
-    <tr>
-      <td>Backend</td>
-      <td>
-        <div class="skill-chips">
-          <span class="chip">Node.js</span>
-          <span class="chip">Express</span>
-          <span class="chip outline">REST APIs</span>
-          <span class="chip outline">Auth &amp; Role Based Access</span>
-          <span class="chip outline">MongoDB Atlas</span>
-        </div>
-      </td>
-    </tr>
-    <tr>
-      <td>Frontend &amp; Tools</td>
-      <td>
-        <div class="skill-chips">
-          <span class="chip">JavaScript</span>
-          <span class="chip outline">HTML / CSS</span>
-          <span class="chip outline">React</span>
-          <span class="chip outline">Stripe</span>
-          <span class="chip outline">Cloudinary</span>
-          <span class="chip outline">Render</span>
-          <span class="chip outline">Git</span>
-          <span class="chip outline">Linux</span>
-        </div>
-      </td>
-    </tr>
-  </table>
-</div>
-
-<!-- CONTACT -->
-<div class="section" id="contact">
-  <div class="contact-inner reveal">
-    <div class="contact-left">
-      <h2>Let's talk<br><em>properly.</em></h2>
-      <p>Open to AI engineering, backend and full stack roles in the UK. I respond fast.</p>
-      <a class="contact-cta" href="mailto:Devprashadpillai@gmail.com">Send me an email</a>
-    </div>
-    <div class="contact-right">
-      <div class="contact-item">
-        <div class="contact-item-label">Email</div>
-        <div class="contact-item-val"><a href="mailto:Devprashadpillai@gmail.com">Devprashadpillai@gmail.com</a></div>
-      </div>
-      <div class="contact-item">
-        <div class="contact-item-label">LinkedIn</div>
-        <div class="contact-item-val"><a href="https://linkedin.com/in/devprashad-pillai" target="_blank" rel="noopener">linkedin.com/in/devprashad-pillai</a></div>
-      </div>
-      <div class="contact-item">
-        <div class="contact-item-label">GitHub</div>
-        <div class="contact-item-val"><a href="https://github.com/DPxFALCON" target="_blank" rel="noopener">github.com/DPxFALCON</a></div>
-      </div>
-      <div class="contact-item">
-        <div class="contact-item-label">Location</div>
-        <div class="contact-item-val">Welwyn Garden City, UK</div>
-      </div>
-      <div class="contact-item">
-        <div class="contact-item-label">Live Work</div>
-        <div class="contact-item-val"><a href="https://phoneandvapegalaxy.com" target="_blank" rel="noopener">phoneandvapegalaxy.com ↗</a></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<footer>
-  <p>© 2026 Devprashad Pillai</p>
-  <p>Welwyn Garden City, UK</p>
-</footer>
-
-<script>
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach((e, i) => {
-      if (e.isIntersecting) {
-        setTimeout(() => e.target.classList.add('on'), i * 70);
-        obs.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.07 });
-  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-</script>
 </body>
 </html>
